@@ -1,7 +1,7 @@
 # Web Teknolojileri — Kampüs Etkinlik Rehberi (Sprint 11)
 **Full-Stack Entegrasyon: Axios API İstemcisi, JWT Oturum Yönetimi, Korumalı Rotalar ve CORS**
 
-* **Canlı Dağıtım (Vercel):** [https://web-teknolojileri-hafta-10.vercel.app/](https://web-teknolojileri-hafta-10.vercel.app/)
+* **Canlı Dağıtım (Vercel):** [https://backend-delta-sand-14.vercel.app/](https://backend-delta-sand-14.vercel.app/)
 * **GitHub Reposu:** [https://github.com/emirrreis3/web-teknolojileri-hafta-11](https://github.com/emirrreis3/web-teknolojileri-hafta-11)
 
 ---
