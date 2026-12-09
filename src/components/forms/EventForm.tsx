@@ -1,18 +1,21 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import type { Category, EventFormData, EventFormErrors } from "../../types/campus-event";
 import { validateEvent } from "../../utils/validate-event";
+import { getErrorMessage } from "../../api/client";
 
 const categories: Category[] = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
 
 interface EventFormProps {
   initialData: EventFormData;
   submitText: string;
-  onSubmit: (data: EventFormData) => void;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
 }
 
 export default function EventForm({ initialData, submitText, onSubmit }: EventFormProps) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -23,17 +26,33 @@ export default function EventForm({ initialData, submitText, onSubmit }: EventFo
     });
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
     const found = validateEvent(data);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      onSubmit(data);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await onSubmit(data);
+    } catch (err) {
+      setSubmitError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
     <form className="form" noValidate onSubmit={handleSubmit}>
+      {submitError && (
+        <p className="mesaj mesaj-hata" role="alert">
+          {submitError}
+        </p>
+      )}
+
       <p className="alan">
         <label htmlFor="title">Etkinlik Adı</label>
         <input
@@ -132,8 +151,8 @@ export default function EventForm({ initialData, submitText, onSubmit }: EventFo
       </p>
 
       <p className="form-butonlar">
-        <button type="submit" className="buton">
-          {submitText}
+        <button type="submit" className="buton" disabled={submitting}>
+          {submitting ? "Gönderiliyor..." : submitText}
         </button>
       </p>
     </form>

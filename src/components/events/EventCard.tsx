@@ -21,7 +21,7 @@ export default function EventCard({ event }: EventCardProps) {
       <p>Kontenjan: {event.capacity} kişi</p>
       <p>{event.description}</p>
       <p>
-        <Link className="kart-link" to={`/events/${event.id}`}>
+        <Link className="kart-link" to={`/events/${event._id}`}>
           Detayları gör
         </Link>
       </p>

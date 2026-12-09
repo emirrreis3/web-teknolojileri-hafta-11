@@ -1,8 +1,8 @@
-# Web Teknolojileri — Kampüs Etkinlik Rehberi (Sprint 10)
-**Tam CRUD (PATCH, DELETE), Tarih Formatı (GG-AA-YYYY), Arama & Yaklaşan Etkinlikler**
+# Web Teknolojileri — Kampüs Etkinlik Rehberi (Sprint 11)
+**Full-Stack Entegrasyon: Axios API İstemcisi, JWT Oturum Yönetimi, Korumalı Rotalar ve CORS**
 
 * **Canlı Dağıtım (Vercel):** [https://web-teknolojileri-hafta-10.vercel.app/](https://web-teknolojileri-hafta-10.vercel.app/)
-* **GitHub Reposu:** [https://github.com/emirrreis3/web-teknolojileri-hafta-10](https://github.com/emirrreis3/web-teknolojileri-hafta-10)
+* **GitHub Reposu:** [https://github.com/emirrreis3/web-teknolojileri-hafta-11](https://github.com/emirrreis3/web-teknolojileri-hafta-11)
 
 ---
 
@@ -16,22 +16,24 @@
 
 ---
 
-## Sprint 10 Yenilikleri ve Kazanımları
+## Sprint 11 Yenilikleri ve Kazanımları
 
-1. **Tam REST CRUD Döngüsü:**
-   - `PATCH /events/:id`: Kısmi güncelleme (partial update). Sadece iletilen alanları günceller (`returnDocument: "after"` ve `runValidators: true`). Boş gövde (`{}`) ve korunan alanlar (`_id`, `createdAt`, `updatedAt`, `__v`) için `400 Bad Request`, bulunamayan ID için `404 Not Found` döner.
-   - `DELETE /events/:id`: Belirtilen etkinliği veritabanından kalıcı olarak siler ve `204 No Content` (boş gövde) döner. İkinci kez silinmek istendiğinde `404 Not Found` döner.
-2. **Tarih Standardizasyonu (`GG-AA-YYYY`):**
-   - API ve JSON yanıtlarında `"15-10-2026"` formatı kullanılırken, MongoDB katmanında gerçek UTC `Date` tipi olarak saklanır.
-   - `parseDate` ve `formatDate` yardımcı fonksiyonları ile şemada otomatik `setter` ve `getter` mekanizması işletilir. Hatalı tarih formatlarında sunucu çökmeden `400 Bad Request` döner.
-3. **Arama ve Filtreleme (`GET /events?search=&category=`):**
-   - Query string üzerinden metin araması (özel regex karakterleri kaçırılarak, büyük/küçük harf duyarsız `$options: "i"`) ve kategori filtrelemesi desteklenir.
-4. **Yaklaşan Etkinlikler (`GET /events/upcoming`):**
-   - Express router sırasında `/:id`'den önce tanımlanarak çakışma önlenmiştir.
-   - `$gte: todayStart()` filtresi ile sadece bugünün ve geleceğin etkinlikleri artan tarihe göre listelenir; geçmiş etkinlikler elenir.
-5. **Otomatik Newman Testleri:**
-   - 18 istek ve 45 test assertion'ının tamamı yeşil (`0 Failed, %100 Başarı`).
-   - Sonuçlar `backend/requests/run-results.json` dosyasına kaydedilmiştir.
+1. **Ortak Axios İstemcisi (`src/api/client.ts`):**
+   - API adresi yalnızca `import.meta.env.VITE_API_BASE_URL` üzerinden okunur; kod içinde sabit adres veya `fetch` kullanılmaz.
+   - Request interceptor ile `localStorage` içindeki `token`, tüm isteklere `Authorization: Bearer <token>` başlığı olarak eklenir.
+   - `getErrorMessage` yardımcısı ağ hatalarını, `401`, `403`, `404` ve backend hata mesajlarını kullanıcı dostu cümlelere çevirir.
+2. **Gerçek API Entegrasyonu (`src/data` Kaldırıldı):**
+   - `src/data` sahte veri klasörü kaldırıldı; ana sayfa (`/events/upcoming`), liste ve arama/kategori filtreleme (`/events?search=&category=`) ile detay sayfası (`/events/:id`) doğrudan backend'e bağlandı.
+   - Tüm veri yükleyen sayfalarda üç durum (`Yükleniyor...`, `role="alert"` hata mesajı ve `Henüz etkinlik yok.`) uygulanır.
+3. **Kimlik Doğrulama, Oturum Kalıcılığı ve Korumalı Rotalar:**
+   - `AuthContext` (`register`, `login`, `logout`, `/auth/me`) ile sayfa yenilense bile oturum korunur; `401` durumunda geçersiz token temizlenir.
+   - Menü (`Navigation`) oturum durumuna göre güncellenir; giriş yapıldığında kullanıcının adı ve `Çıkış` düğmesi görünür.
+   - `ProtectedRoute` bileşeni `/admin`, `/admin/new` ve `/admin/:id/edit` rotalarını giriş yapmamış kullanıcılara kapatır.
+4. **Sahiplik Kontrolü ve Canlı CRUD:**
+   - Etkinlik ekleme, düzenleme ve silme işlemleri API yanıtı üzerinden state'i günceller; sayfa yenilemeden liste güncellenir.
+   - `Düzenle` ve `Sil` düğmeleri ile detaydaki güncelleme bağlantısı yalnızca etkinliğin sahibine (`user._id === event.owner`) görünür; çift gönderimi önlemek için form düğmeleri istek süresince kilitlenir.
+5. **Daraltılmış CORS (`backend/src/app.js`):**
+   - Backend yalnızca `process.env.CORS_ORIGIN` (`http://localhost:5173`) adresinden gelen isteklere izin verir.
 
 ---
 

@@ -26,3 +26,23 @@ export function formatDate(dateStr: string): string {
   }
   return dateStr;
 }
+
+// API ("15-10-2026") -> input type="date" ("2026-10-15")
+export function apiDateToInput(apiDate: string): string {
+  if (!apiDate) return "";
+  const parts = apiDate.split("-");
+  if (parts.length === 3 && parts[0].length === 2 && parts[2].length === 4) {
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return apiDate;
+}
+
+// input type="date" ("2026-10-15") -> API ("15-10-2026")
+export function inputDateToApi(inputDate: string): string {
+  if (!inputDate) return "";
+  const parts = inputDate.split("-");
+  if (parts.length === 3 && parts[0].length === 4 && parts[2].length === 2) {
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return inputDate;
+}

@@ -1,16 +1,66 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useEvents } from "../context/EventsContext";
-import { findEventById } from "../utils/filter-events";
+import type { CampusEvent } from "../types/campus-event";
+import { getEventById } from "../api/event-service";
+import { getErrorMessage } from "../api/client";
 import EventDetail from "../components/events/EventDetail";
-import NotFoundPage from "./NotFoundPage";
 
 export default function EventDetailPage() {
   const { id } = useParams();
-  const { events } = useEvents();
-  const event = findEventById(events, id ?? "");
+  const [event, setEvent] = useState<CampusEvent | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!id) {
+      setLoading(false);
+      setError("Kayıt bulunamadı.");
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    getEventById(id)
+      .then((data) => {
+        if (!cancelled) {
+          setEvent(data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(getErrorMessage(err));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (loading) {
+    return <p className="sonuc">Yükleniyor...</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="mesaj mesaj-hata" role="alert">
+        {error}
+      </p>
+    );
+  }
 
   if (!event) {
-    return <NotFoundPage />;
+    return (
+      <p className="mesaj mesaj-hata" role="alert">
+        Kayıt bulunamadı.
+      </p>
+    );
   }
 
   return <EventDetail event={event} />;

@@ -110,6 +110,39 @@ h3 {
   font-weight: 700;
 }
 
+.menu-kullanici {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-kullanici-ad {
+  color: var(--renk-baslik-yazi);
+  font-weight: 600;
+  padding: 0 0.4rem;
+}
+
+.menu-cikis {
+  min-height: var(--dokunma);
+  padding: 0 0.75rem;
+  border: 1px solid var(--renk-baslik-yazi);
+  border-radius: var(--kose);
+  background: transparent;
+  color: var(--renk-baslik-yazi);
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-cikis:hover {
+  background: var(--renk-ana-koyu);
+}
+
+.buton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 main {
   max-width: var(--icerik-genislik);
   padding: var(--bosluk-m);

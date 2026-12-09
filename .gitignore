@@ -9,6 +9,7 @@ lerna-debug.log*
 
 .env
 .env.*
+!.env.example
 .postman
 postman/
 node_modules
